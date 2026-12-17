@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Little Library</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #20283a;
+        background: #f5f7fb;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --ink-muted: #6d768a;
+        --line: #e6eaf1;
+        --purple: #6b55d9;
+        --purple-light: #f0edff;
+      }
+
+      * { box-sizing: border-box; }
+      body { min-width: 320px; min-height: 100vh; margin: 0; }
+      button, input, textarea { font: inherit; }
+      button { cursor: pointer; }
+
+      .app-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 76px;
+        padding: 0 32px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border-radius: 12px;
+        color: white;
+        background: var(--purple);
+        font-size: 20px;
+      }
+
+      .brand-name { margin: 0; font-size: 18px; font-weight: 720; letter-spacing: -0.3px; }
+      .brand-caption { margin: 3px 0 0; color: var(--ink-muted); font-size: 12px; }
+
+      .app-layout {
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        max-width: 1440px;
+        min-height: calc(100vh - 76px);
+        margin: 0 auto;
+      }
+
+      .sidebar {
+        padding: 30px 20px;
+        background: #fff;
+        border-right: 1px solid var(--line);
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 0 14px;
+        color: #384258;
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .folder-form, .file-form { display: flex; gap: 8px; }
+      .folder-form { margin-bottom: 22px; }
+      .folder-form input, .file-form input {
+        min-width: 0;
+        width: 100%;
+        padding: 10px 11px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        outline: none;
+      }
+
+      input:focus, textarea:focus { border-color: var(--purple); box-shadow: 0 0 0 3px #6b55d922; }
+      .icon-button, .primary-button, .text-button {
+        border: 0;
+        border-radius: 8px;
+        font-weight: 650;
+      }
+
+      .icon-button {
+        flex: 0 0 40px;
+        color: white;
+        background: var(--purple);
+        font-size: 21px;
+      }
+
+      .icon-button:hover, .primary-button:hover { background: #5943c6; }
+      .folder-list, .file-list { display: grid; gap: 5px; }
+      .folder-button, .file-button {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        gap: 10px;
+        padding: 10px 12px;
+        overflow: hidden;
+        color: #515c72;
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .folder-button:hover, .file-button:hover { background: #f7f8fb; }
+      .folder-button[aria-current="true"], .file-button[aria-current="true"] {
+        color: #5140b5;
+        background: var(--purple-light);
+        font-weight: 650;
+      }
+
+      .folder-icon, .file-icon { flex: 0 0 auto; font-size: 17px; }
+      .empty-list { padding: 8px 12px; color: var(--ink-muted); font-size: 13px; line-height: 1.5; }
+
+      .content { min-width: 0; padding: 34px clamp(20px, 5vw, 64px); }
+      .content-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 26px;
+      }
+
+      .content-heading h2 { margin: 0; font-size: 25px; letter-spacing: -0.6px; }
+      .content-heading p { margin: 7px 0 0; color: var(--ink-muted); font-size: 14px; }
+      .text-button { padding: 9px 12px; color: #a23d4b; background: #fff1f2; }
+      .text-button:hover { background: #ffe4e7; }
+      .file-form { max-width: 430px; margin-bottom: 22px; }
+      .primary-button { padding: 10px 14px; color: #fff; background: var(--purple); white-space: nowrap; }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+        min-height: 460px;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        box-shadow: 0 8px 30px #27334c08;
+      }
+
+      .file-column { padding: 19px 13px; border-right: 1px solid var(--line); }
+      .file-column h3 { margin: 0 0 12px 9px; color: var(--ink-muted); font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; }
+      .editor { display: flex; min-width: 0; flex-direction: column; }
+      .editor-toolbar {
+        display: flex;
+        min-height: 58px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .editor-actions { display: flex; align-items: center; gap: 12px; }
+      .editor-title { overflow: hidden; color: #39445a; font-size: 14px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+      .save-status { color: #378265; font-size: 12px; }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .editor textarea {
+        width: 100%;
+        min-height: 400px;
+        flex: 1;
+        resize: vertical;
+        padding: 22px;
+        color: #343c4d;
+        border: 0;
+        outline: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 14px;
+        line-height: 1.75;
+      }
+
+      .editor textarea:focus { box-shadow: none; }
+      .editor-empty, .welcome {
+        display: grid;
+        min-height: 460px;
+        place-items: center;
+        padding: 30px;
+        text-align: center;
+      }
+
+      .editor-empty { color: var(--ink-muted); font-size: 14px; }
+      .welcome { align-content: center; gap: 12px; color: var(--ink-muted); }
+      .welcome-illustration { font-size: 44px; }
+      .welcome h2 { margin: 0; color: #30394d; font-size: 22px; }
+      .welcome p { max-width: 360px; margin: 0; line-height: 1.65; }
+      .storage-note { margin: 15px 0 0; color: var(--ink-muted); font-size: 12px; }
+      [hidden] { display: none !important; }
+
+      @media (max-width: 700px) {
+        .app-header { height: 68px; padding: 0 18px; }
+        .app-layout { grid-template-columns: 1fr; min-height: calc(100vh - 68px); }
+        .sidebar { padding: 20px 18px; border-right: 0; border-bottom: 1px solid var(--line); }
+        .folder-list { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+        .content { padding: 24px 16px; }
+        .content-heading h2 { font-size: 21px; }
+        .workspace { grid-template-columns: 1fr; }
+        .file-column { border-right: 0; border-bottom: 1px solid var(--line); }
+        .file-list { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+        .editor textarea { min-height: 280px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand-mark" aria-hidden="true">▤</div>
+      <div>
+        <p class="brand-name">Little Library</p>
+        <p class="brand-caption">A quiet place for your notes</p>
+      </div>
+    </header>
+
+    <div class="app-layout">
+      <aside class="sidebar" aria-label="Folders">
+        <h2 class="section-heading">Your folders</h2>
+        <form class="folder-form" id="folder-form">
+          <label class="sr-only" for="folder-name">New folder name</label>
+          <input id="folder-name" name="name" placeholder="New folder name" maxlength="60" required>
+          <button class="icon-button" type="submit" aria-label="Create folder" title="Create folder">+</button>
+        </form>
+        <div class="folder-list" id="folder-list"></div>
+        <p class="storage-note">Your notes are saved in this browser.</p>
+      </aside>
+
+      <main class="content">
+        <section class="welcome" id="welcome">
+          <div class="welcome-illustration" aria-hidden="true">📚</div>
+          <h2>Make room for your ideas</h2>
+          <p>Create a folder to get started, then add text files and write away. Your work stays saved in this browser.</p>
+        </section>
+
+        <section id="folder-view" hidden>
+          <div class="content-heading">
+            <div>
+              <h2 id="current-folder-name"></h2>
+              <p id="file-count"></p>
+            </div>
+            <button class="text-button" id="delete-folder" type="button">Delete folder</button>
+          </div>
+          <form class="file-form" id="file-form">
+            <label class="sr-only" for="file-name">New text file name</label>
+            <input id="file-name" name="name" placeholder="Text file name" maxlength="60" required>
+            <button class="primary-button" type="submit">＋ New text file</button>
+          </form>
+          <div class="workspace">
+            <section class="file-column" aria-label="Files in this folder">
+              <h3>Text files</h3>
+              <div class="file-list" id="file-list"></div>
+            </section>
+            <section class="editor" id="editor" hidden aria-label="Text file editor">
+              <div class="editor-toolbar">
+                <span class="editor-title" id="editor-title"></span>
+                <div class="editor-actions">
+                  <span class="save-status" id="save-status" role="status">Saved</span>
+                  <button class="text-button" id="delete-file" type="button">Delete file</button>
+                </div>
+              </div>
+              <label class="sr-only" for="file-content">Text file contents</label>
+              <textarea id="file-content" placeholder="Start writing here..."></textarea>
+            </section>
+            <div class="editor-empty" id="editor-empty">Choose a text file or create one to start writing.</div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      (() => {
+        const storageKey = "little-library-data-v1";
+        const folderForm = document.querySelector("#folder-form");
+        const fileForm = document.querySelector("#file-form");
+        const folderNameInput = document.querySelector("#folder-name");
+        const fileNameInput = document.querySelector("#file-name");
+        const folderList = document.querySelector("#folder-list");
+        const fileList = document.querySelector("#file-list");
+        const welcome = document.querySelector("#welcome");
+        const folderView = document.querySelector("#folder-view");
+        const currentFolderName = document.querySelector("#current-folder-name");
+        const fileCount = document.querySelector("#file-count");
+        const editor = document.querySelector("#editor");
+        const editorEmpty = document.querySelector("#editor-empty");
+        const editorTitle = document.querySelector("#editor-title");
+        const fileContent = document.querySelector("#file-content");
+        const saveStatus = document.querySelector("#save-status");
+        const deleteFolderButton = document.querySelector("#delete-folder");
+        const deleteFileButton = document.querySelector("#delete-file");
+        let folders = loadFolders();
+        let selectedFolderId = folders[0] ? folders[0].id : null;
+        let selectedFileId = null;
+
+        function loadFolders() {
+          try {
+            const stored = JSON.parse(localStorage.getItem(storageKey) || "[]");
+            if (!Array.isArray(stored)) return [];
+            return stored
+              .filter((folder) => folder && typeof folder.id === "string" && typeof folder.name === "string" && Array.isArray(folder.files))
+              .map((folder) => ({
+                id: folder.id,
+                name: folder.name,
+                files: folder.files
+                  .filter((file) => file && typeof file.id === "string" && typeof file.name === "string")
+                  .map((file) => ({ id: file.id, name: file.name, content: typeof file.content === "string" ? file.content : "" }))
+              }));
+          } catch {
+            return [];
+          }
+        }
+
+        function persist() {
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(folders));
+            return true;
+          } catch {
+            saveStatus.textContent = "Could not save";
+            saveStatus.style.color = "#a23d4b";
+            return false;
+          }
+        }
+
+        function makeId() {
+          return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        }
+
+        function selectedFolder() {
+          return folders.find((folder) => folder.id === selectedFolderId);
+        }
+
+        function selectedFile() {
+          const folder = selectedFolder();
+          return folder && folder.files.find((file) => file.id === selectedFileId);
+        }
+
+        function render() {
+          folderList.replaceChildren();
+          if (folders.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-list";
+            empty.textContent = "No folders yet. Create one above.";
+            folderList.append(empty);
+          }
+
+          folders.forEach((folder) => {
+            const button = document.createElement("button");
+            button.className = "folder-button";
+            button.type = "button";
+            button.setAttribute("aria-current", String(folder.id === selectedFolderId));
+            const icon = document.createElement("span");
+            icon.className = "folder-icon";
+            icon.setAttribute("aria-hidden", "true");
+            icon.textContent = "📁";
+            const name = document.createElement("span");
+            name.textContent = folder.name;
+            button.append(icon, name);
+            button.addEventListener("click", () => {
+              selectedFolderId = folder.id;
+              selectedFileId = null;
+              render();
+            });
+            folderList.append(button);
+          });
+
+          const folder = selectedFolder();
+          welcome.hidden = Boolean(folder);
+          folderView.hidden = !folder;
+          if (!folder) return;
+
+          currentFolderName.textContent = folder.name;
+          fileCount.textContent = `${folder.files.length} ${folder.files.length === 1 ? "text file" : "text files"}`;
+          fileList.replaceChildren();
+          if (folder.files.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-list";
+            empty.textContent = "No text files here yet.";
+            fileList.append(empty);
+          }
+
+          folder.files.forEach((file) => {
+            const button = document.createElement("button");
+            button.className = "file-button";
+            button.type = "button";
+            button.setAttribute("aria-current", String(file.id === selectedFileId));
+            const icon = document.createElement("span");
+            icon.className = "file-icon";
+            icon.setAttribute("aria-hidden", "true");
+            icon.textContent = "▤";
+            const name = document.createElement("span");
+            name.textContent = file.name;
+            button.append(icon, name);
+            button.addEventListener("click", () => {
+              selectedFileId = file.id;
+              render();
+            });
+            fileList.append(button);
+          });
+
+          const file = selectedFile();
+          editor.hidden = !file;
+          editorEmpty.hidden = Boolean(file);
+          if (file) {
+            editorTitle.textContent = file.name;
+            fileContent.value = file.content;
+            saveStatus.textContent = "Saved";
+            saveStatus.style.color = "";
+          }
+        }
+
+        function uniqueName(name, items) {
+          return !items.some((item) => item.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+        }
+
+        folderForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const name = folderNameInput.value.trim();
+          if (!name) return;
+          if (!uniqueName(name, folders)) {
+            folderNameInput.setCustomValidity("A folder with this name already exists.");
+            folderNameInput.reportValidity();
+            folderNameInput.setCustomValidity("");
+            return;
+          }
+          const folder = { id: makeId(), name, files: [] };
+          folders.push(folder);
+          selectedFolderId = folder.id;
+          selectedFileId = null;
+          persist();
+          folderForm.reset();
+          render();
+          fileNameInput.focus();
+        });
+
+        fileForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const folder = selectedFolder();
+          const rawName = fileNameInput.value.trim();
+          if (!folder || !rawName) return;
+          const name = /\.txt$/i.test(rawName) ? rawName : `${rawName}.txt`;
+          if (!uniqueName(name, folder.files)) {
+            fileNameInput.setCustomValidity("A text file with this name already exists in this folder.");
+            fileNameInput.reportValidity();
+            fileNameInput.setCustomValidity("");
+            return;
+          }
+          const file = { id: makeId(), name, content: "" };
+          folder.files.push(file);
+          selectedFileId = file.id;
+          persist();
+          fileForm.reset();
+          render();
+          fileContent.focus();
+        });
+
+        fileContent.addEventListener("input", () => {
+          const file = selectedFile();
+          if (!file) return;
+          file.content = fileContent.value;
+          const saved = persist();
+          saveStatus.textContent = saved ? "Saved" : "Could not save";
+          saveStatus.style.color = saved ? "" : "#a23d4b";
+        });
+
+        deleteFileButton.addEventListener("click", () => {
+          const folder = selectedFolder();
+          const file = selectedFile();
+          if (!folder || !file || !window.confirm(`Delete "${file.name}"?`)) return;
+          folder.files = folder.files.filter((item) => item.id !== file.id);
+          selectedFileId = null;
+          persist();
+          render();
+        });
+
+        deleteFolderButton.addEventListener("click", () => {
+          const folder = selectedFolder();
+          if (!folder || !window.confirm(`Delete "${folder.name}" and all its text files?`)) return;
+          folders = folders.filter((item) => item.id !== folder.id);
+          selectedFolderId = null;
+          selectedFileId = null;
+          persist();
+          render();
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
